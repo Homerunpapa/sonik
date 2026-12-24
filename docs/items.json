@@ -1,0 +1,371 @@
+{
+ "title": "우리 매장 손익계산서",
+ "notice": "",
+ "updated": "2026-12-24",
+ "sales": [
+  {
+   "id": "s_hall",
+   "name": "매장 매출",
+   "help": "배달앱을 뺀 홀·포장 매출. POS 월 매출 합계(부가세 포함)를 적으세요."
+  },
+  {
+   "id": "s_app",
+   "name": "배달앱 매출",
+   "help": "통장에 들어온 금액이 아니라 손님이 주문한 금액을 적으세요. 수수료는 아래에서 따로 뺍니다."
+  },
+  {
+   "id": "s_etc",
+   "name": "기타 매출",
+   "help": "단체 주문, 정부 지원금처럼 위에 없는 수입"
+  }
+ ],
+ "groups": [
+  {
+   "id": "g_food",
+   "name": "재료비",
+   "items": [
+    {
+     "id": "food_ourhome",
+     "name": "아워홈",
+     "help": "아워홈에서 받은 물건값을 날짜별로 적으세요.",
+     "how": "won",
+     "daily": true,
+     "months": 1,
+     "fixed": false
+    },
+    {
+     "id": "food_factory",
+     "name": "본사 공장",
+     "help": "본사 공장에서 받은 물건값을 날짜별로 적으세요.",
+     "how": "won",
+     "daily": true,
+     "months": 1,
+     "fixed": false
+    },
+    {
+     "id": "food_self",
+     "name": "별도구입",
+     "help": "채소, 고기, 주류·음료, 포장용기처럼 따로 산 금액을 날짜별로 적으세요.",
+     "how": "won",
+     "daily": true,
+     "months": 1,
+     "fixed": false
+    }
+   ]
+  },
+  {
+   "id": "g_labor",
+   "name": "인건비",
+   "items": [
+    {
+     "id": "labor_full",
+     "name": "직원 급여",
+     "help": "실제로 급여를 주는 가족도 포함하세요.",
+     "how": "won",
+     "months": 1,
+     "fixed": true,
+     "memo": "이름"
+    },
+    {
+     "id": "labor_part",
+     "name": "아르바이트 급여",
+     "help": "일당, 파출 비용 포함",
+     "how": "won",
+     "months": 1,
+     "fixed": false,
+     "memo": "이름"
+    },
+    {
+     "id": "labor_ins",
+     "name": "4대보험 사장님 부담분",
+     "help": "직원 월급에서 뗀 금액은 빼고 적으세요.",
+     "how": "won",
+     "months": 1,
+     "fixed": true
+    },
+    {
+     "id": "labor_retire",
+     "name": "퇴직금 적립",
+     "help": "1년 이상 일하는 직원 몫을 매달 나눠 적으세요.",
+     "how": "won",
+     "months": 1,
+     "fixed": true
+    },
+    {
+     "id": "labor_meal",
+     "name": "직원 식대·복리후생",
+     "help": "간식, 회식, 명절 선물, 유니폼 등",
+     "how": "won",
+     "months": 1,
+     "fixed": false
+    }
+   ]
+  },
+  {
+   "id": "g_place",
+   "name": "임대·공과금",
+   "items": [
+    {
+     "id": "rent",
+     "name": "월세",
+     "help": "부가세 포함 금액",
+     "how": "won",
+     "months": 1,
+     "fixed": true
+    },
+    {
+     "id": "rent_mng",
+     "name": "관리비",
+     "help": "",
+     "how": "won",
+     "months": 1,
+     "fixed": true
+    },
+    {
+     "id": "util_elec",
+     "name": "전기요금",
+     "help": "",
+     "how": "won",
+     "months": 1,
+     "fixed": false
+    },
+    {
+     "id": "util_gas",
+     "name": "가스요금",
+     "help": "",
+     "how": "won",
+     "months": 1,
+     "fixed": false
+    },
+    {
+     "id": "util_water",
+     "name": "수도요금",
+     "help": "",
+     "how": "won",
+     "months": 1,
+     "fixed": false
+    },
+    {
+     "id": "util_trash",
+     "name": "음식물·쓰레기 처리비",
+     "help": "종량제 봉투, 음식물 수거 비용",
+     "how": "won",
+     "months": 1,
+     "fixed": false
+    }
+   ]
+  },
+  {
+   "id": "g_fee",
+   "name": "판매 수수료",
+   "items": [
+    {
+     "id": "fee_card",
+     "name": "카드 수수료",
+     "help": "매장 매출에서 빠지는 비율. 간편결제 수수료도 함께 봅니다. 금액을 알면 금액으로 바꿔 적으세요.",
+     "how": "pct",
+     "base": "s_hall",
+     "rate": null,
+     "months": 1,
+     "fixed": true
+    },
+    {
+     "id": "fee_app",
+     "name": "배달앱 수수료",
+     "help": "중개·결제 수수료 합계. 배달앱 정산 내역에 나옵니다.",
+     "how": "won",
+     "months": 1,
+     "fixed": false
+    },
+    {
+     "id": "fee_rider",
+     "name": "배달비 매장 부담분",
+     "help": "배달앱이나 배달대행에 낸 금액. 대행사 월 관리비 포함",
+     "how": "won",
+     "months": 1,
+     "fixed": false
+    },
+    {
+     "id": "fee_ad",
+     "name": "배달앱 광고비·할인 부담금",
+     "help": "",
+     "how": "won",
+     "months": 1,
+     "fixed": false
+    }
+   ]
+  },
+  {
+   "id": "g_etc",
+   "name": "운영비",
+   "items": [
+    {
+     "id": "royalty",
+     "name": "로열티",
+     "help": "본사에 매달 내는 금액",
+     "how": "won",
+     "months": 1,
+     "fixed": true
+    },
+    {
+     "id": "pos",
+     "name": "POS·테이블오더 이용료",
+     "help": "",
+     "how": "won",
+     "months": 1,
+     "fixed": true
+    },
+    {
+     "id": "telecom",
+     "name": "인터넷·전화·CCTV",
+     "help": "",
+     "how": "won",
+     "months": 1,
+     "fixed": true
+    },
+    {
+     "id": "rental",
+     "name": "렌탈료",
+     "help": "정수기, 제빙기, 식기세척기 등",
+     "how": "won",
+     "months": 1,
+     "fixed": true
+    },
+    {
+     "id": "lease",
+     "name": "주방기기·집기 할부금",
+     "help": "매달 나가는 할부나 리스 금액",
+     "how": "won",
+     "months": 1,
+     "fixed": true
+    },
+    {
+     "id": "clean",
+     "name": "방역·청소",
+     "help": "",
+     "how": "won",
+     "months": 1,
+     "fixed": true
+    },
+    {
+     "id": "supply",
+     "name": "주방·청소 소모품",
+     "help": "세제, 냅킨, 물티슈, 장갑, 휴지 등",
+     "how": "won",
+     "months": 1,
+     "fixed": false
+    },
+    {
+     "id": "promo",
+     "name": "홍보·판촉비",
+     "help": "네이버 광고, 전단, 현수막, 이벤트 비용. 배달앱 광고비는 빼고 적으세요.",
+     "how": "won",
+     "months": 1,
+     "fixed": false
+    },
+    {
+     "id": "car",
+     "name": "차량·주유·주차비",
+     "help": "장보기, 배달 등 가게 일로 쓴 금액",
+     "how": "won",
+     "months": 1,
+     "fixed": false
+    },
+    {
+     "id": "insure",
+     "name": "화재·배상보험",
+     "help": "1년치 보험료를 적으면 한 달치로 나눕니다.",
+     "how": "won",
+     "months": 12,
+     "fixed": true
+    },
+    {
+     "id": "taxacc",
+     "name": "세무 기장료",
+     "help": "",
+     "how": "won",
+     "months": 1,
+     "fixed": true
+    },
+    {
+     "id": "dues",
+     "name": "협회비·위생교육·면허세",
+     "help": "1년치를 적으면 한 달치로 나눕니다.",
+     "how": "won",
+     "months": 12,
+     "fixed": true
+    },
+    {
+     "id": "vat",
+     "name": "부가세 납부액",
+     "help": "최근 6개월 동안 낸 금액을 적으면 한 달치로 나눕니다.",
+     "how": "won",
+     "months": 6,
+     "fixed": true
+    },
+    {
+     "id": "repair",
+     "name": "수리·비품 구입",
+     "help": "",
+     "how": "won",
+     "months": 1,
+     "fixed": false
+    },
+    {
+     "id": "etc",
+     "name": "그 밖의 매장 비용",
+     "help": "",
+     "how": "won",
+     "months": 1,
+     "fixed": false
+    }
+   ]
+  },
+  {
+   "id": "g_loan",
+   "name": "대출 상환",
+   "personal": true,
+   "items": [
+    {
+     "id": "out_loan",
+     "name": "매달 갚는 금액",
+     "help": "원금과 이자를 합친 금액. 인테리어, 권리금 등 창업 때 받은 대출도 여기에 함께 적으세요.",
+     "how": "won",
+     "months": 1,
+     "fixed": true
+    }
+   ]
+  },
+  {
+   "id": "g_out",
+   "name": "개인 지출",
+   "personal": true,
+   "items": [
+    {
+     "id": "out_tax",
+     "name": "종합소득세",
+     "help": "1년치를 적으면 한 달치로 나눕니다.",
+     "how": "won",
+     "months": 12,
+     "fixed": true
+    },
+    {
+     "id": "out_ins",
+     "name": "개인 보험·노란우산·저축",
+     "help": "",
+     "how": "won",
+     "months": 1,
+     "fixed": true
+    },
+    {
+     "id": "out_live",
+     "name": "생활비로 가져간 돈",
+     "help": "사장님 카드값과 가족 생활비 포함",
+     "how": "won",
+     "months": 1,
+     "fixed": false
+    }
+   ]
+  }
+ ]
+}

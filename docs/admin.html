@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>손익계산서 항목 관리 (본사용)</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light;--ink:#1d2b25;--sub:#55655d;--line:#d9e2dd;--bg:#eef4f0;--deep:#0b5c40}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.5 "Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;padding-bottom:40px}
+main{max-width:1080px;margin:0 auto;padding:20px 16px}
+h1{font-size:26px;margin:0}h2{font-size:19px;margin:0}p{margin:6px 0}
+.sub{color:var(--sub)}
+input,select,button{font:inherit;color:inherit}
+input,select{height:40px;border:1px solid #9fb1a8;border-radius:8px;padding:0 10px;background:#fff;width:100%}
+input[type=checkbox]{width:20px;height:20px}
+button{cursor:pointer;height:40px;padding:0 14px;border-radius:8px;border:1px solid #9fb1a8;background:#fff}
+button.main{background:var(--deep);border-color:var(--deep);color:#fff;font-weight:700}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid #1a55c4;outline-offset:1px}
+section{background:#fff;border-radius:14px;padding:16px;margin-top:16px}
+.top{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.gt input{width:240px;font-weight:700}
+.scroll{overflow-x:auto}
+table{width:100%;min-width:900px;border-collapse:collapse;margin-top:10px}
+th{text-align:left;font-size:14px;color:var(--sub);font-weight:500;padding:4px}
+td{padding:4px;vertical-align:middle}
+.mv{white-space:nowrap}.mv button{width:36px;padding:0}
+#er{background:#fbe4e1;border-radius:10px;padding:12px 16px;margin-top:8px}#er p{margin:2px 0}
+#ok{background:#d8efe3;border-radius:10px;padding:12px 16px;margin-top:8px}
+[hidden]{display:none!important}
+.k{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:center;margin-top:8px}
+</style>
+</head>
+<body><main>
+<h1>손익계산서 항목 관리</h1>
+<p class="sub">여기서 고친 내용은 깃허브에 저장해야 모든 점주 화면에 반영됩니다. 이 화면만으로는 점주 화면이 바뀌지 않습니다.</p>
+<div class="top"><button id="pre">미리보기</button><button class="main" id="cp">1. 전체 복사</button><button class="main" id="gh">2. 깃허브 열기</button><button id="dl">파일로 받기</button><button id="un">고친 내용 버리기</button><span class="sub" id="st" role="status"></span></div>
+<div id="ok" hidden></div><div id="er" role="alert" hidden></div>
+<div id="v"></div>
+</main>
+<script src="calc.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),DK='sonik-admin-draft';
+let C,ORG;
+const nid=p=>{const u=JSON.stringify(C);let i;do i=p+'_'+Math.random().toString(36).slice(2,8);while(u.includes(i));return i};
+const opt=(v,l,c)=>`<option value="${esc(v)}" ${v===c?'selected':''}>${esc(l)}</option>`;
+const inp=(p,v,l,x='')=>`<input data-p="${p}" value="${esc(v)}" aria-label="${esc(l)}" ${x}>`;
+const mv=(p,k,n)=>`<td class="mv"><button data-u="${p}" aria-label="위로" ${k?'':'disabled'}>↑</button> <button data-n="${p}" aria-label="아래로" ${k<n-1?'':'disabled'}>↓</button> <button data-x="${p}" style="width:auto;padding:0 10px">삭제</button></td>`;
+function out(){const d=new Date();return JSON.stringify({...C,updated:[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')},null,1)+'\n'}
+function state(){
+  const e=Sonik.check(C),ch=JSON.stringify(C)!==ORG;
+  $('er').hidden=!e.length;$('er').innerHTML='<b>고쳐야 저장할 수 있습니다</b>'+e.map(x=>`<p>${esc(x)}</p>`).join('');
+  for(const b of['cp','dl','pre'])$(b).disabled=!!e.length;$('un').disabled=!ch;
+  $('st').textContent=ch?'고친 내용이 있습니다. 깃허브에 저장해 주세요.':'깃허브에 저장된 내용과 같습니다.';
+  try{ch?localStorage.setItem(DK,JSON.stringify(C)):localStorage.removeItem(DK)}catch{}
+}
+function draw(){
+  $('v').innerHTML=`<section><h2>기본 정보</h2><div class="k"><label>앱 제목</label>${inp('title',C.title,'앱 제목')}<label>점주 안내 문구</label>${inp('notice',C.notice,'점주 안내 문구','placeholder="비워 두면 보이지 않습니다. 예) 1월부터 로열티 항목이 바뀌었습니다"')}</div></section>
+<section><h2>매출</h2><div class="scroll"><table><thead><tr><th style="width:22%">이름</th><th>설명</th><th style="width:170px"></th></tr></thead><tbody>${C.sales.map((s,k)=>`<tr><td>${inp(`sales.${k}.name`,s.name,'이름')}</td><td>${inp(`sales.${k}.help`,s.help,'설명')}</td>${mv(`sales.${k}`,k,C.sales.length)}</tr>`).join('')}</tbody></table></div><button data-add="sales">매출 항목 추가</button></section>
+${C.groups.map((g,a)=>`<section><div class="gt">${inp(`groups.${a}.name`,g.name,'구분 이름')}<span class="sub">${g.personal?'순이익에는 넣지 않고 따로 보여 줍니다':'매장 비용'}</span></div>
+<div class="scroll"><table><thead><tr><th style="width:18%">이름</th><th>설명</th><th style="width:130px">입력 방식</th><th style="width:130px">기준 매출</th><th style="width:90px">기본 %</th><th style="width:90px">몇 개월치</th><th style="width:70px">고정비</th><th style="width:170px"></th></tr></thead><tbody>${g.items.map((i,b)=>{const p=`groups.${a}.items.${b}`,c=i.how==='pct';return`<tr><td>${inp(p+'.name',i.name,'이름')}</td><td>${inp(p+'.help',i.help,'설명')}</td><td><select data-p="${p}.how" aria-label="입력 방식">${opt('won','건별 금액',i.daily?'day':i.how)}${opt('day','날짜별 금액',i.daily?'day':i.how)}${opt('pct','매출의 %',i.how)}</select></td><td>${c?`<select data-p="${p}.base" aria-label="기준 매출">${opt('all','전체 매출',i.base)}${C.sales.map(s=>opt(s.id,s.name,i.base)).join('')}${i.base==='all'||C.sales.some(s=>s.id===i.base)?'':opt(i.base,'골라 주세요',i.base)}</select>`:'<span class="sub">해당 없음</span>'}</td><td>${c?inp(p+'.rate',i.rate??'','기본 %','inputmode="decimal" placeholder="비움"'):'<span class="sub">해당 없음</span>'}</td><td>${c?'<span class="sub">해당 없음</span>':inp(p+'.months',i.months??1,'몇 개월치','inputmode="numeric"')}</td><td><input type="checkbox" data-p="${p}.fixed" ${i.fixed?'checked':''} aria-label="고정비"></td>${mv(p,b,g.items.length)}</tr>`}).join('')}</tbody></table></div><button data-add="${a}">항목 추가</button></section>`).join('')}
+<section class="sub"><h2 style="color:var(--ink)">칸 설명</h2><p><b>입력 방식</b>: 건별 금액은 날짜, 내용, 금액을 한 건씩 적습니다. 날짜별 금액은 1일부터 말일까지 하루 한 칸씩 적습니다. 매출의 %는 비율 하나만 적습니다.</p><p><b>기본 %</b>: 채우면 모든 점주에게 같은 비율이 자동으로 들어갑니다. 점주가 자기 매장 비율로 고칠 수도 있습니다.</p><p><b>몇 개월치</b>: 1년치 보험료는 12, 6개월치 부가세는 6을 적으면 한 달치로 나눠 계산합니다.</p><p><b>고정비</b>: 체크한 항목은 점주가 다음 달에 '가져오기' 한 번으로 채울 수 있습니다.</p><p>항목을 삭제해도 점주가 지난달에 적은 금액과 계산은 그대로 남습니다.</p></section>`;
+  state();
+}
+const at=p=>{const k=p.split('.'),l=k.pop();return[k.reduce((o,x)=>o[x],C),l]};
+document.addEventListener('change',e=>{
+  const p=e.target.dataset.p;if(!p)return;const[o,k]=at(p),v=e.target.value.trim();
+  if(k==='fixed')o[k]=e.target.checked;
+  else if(k==='rate')o[k]=v===''?null:Number(v);
+  else if(k==='months')o[k]=v===''?1:Number(v);
+  else if(k==='how'){o.how=v==='pct'?'pct':'won';v==='day'?o.daily=true:delete o.daily}
+  else o[k]=v;
+  if(k==='how'){if(v==='pct'){o.base=o.base||'all';o.rate=o.rate??null;o.months=1}else{delete o.base;delete o.rate}}
+  k==='how'||p.startsWith('sales')?draw():state();
+});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.add){d.add==='sales'?C.sales.push({id:nid('s'),name:'',help:''}):C.groups[+d.add].items.push({id:nid('i'),name:'',help:'',how:'won',months:1,fixed:false});draw();
+    const q=d.add==='sales'?`sales.${C.sales.length-1}.name`:`groups.${d.add}.items.${C.groups[+d.add].items.length-1}.name`;return document.querySelector(`[data-p="${q}"]`).focus()}
+  const p=d.u||d.n||d.x;
+  if(p){const[a,k]=at(p),i=+k;if(d.x){if(!confirm(`'${a[i].name||'이름 없는 항목'}'을 삭제할까요?`))return;a.splice(i,1)}else{const j=i+(d.u?-1:1);[a[i],a[j]]=[a[j],a[i]]}return draw()}
+  if(b.id==='pre'){localStorage.setItem('sonik-draft',out());return window.open('./#preview','_blank')}
+  if(b.id==='dl'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out()],{type:'application/json'}));a.download='items.json';return a.click()}
+  if(b.id==='un'){if(confirm('고친 내용을 버리고 저장된 내용으로 돌아갈까요?')){C=JSON.parse(ORG);draw()}return}
+  if(b.id==='cp'){try{await navigator.clipboard.writeText(out());$('ok').hidden=false;$('ok').innerHTML='복사했습니다. <b>2. 깃허브 열기</b>를 누르고, 글 상자 안을 클릭한 다음 <b>Ctrl+A</b>로 모두 선택하고 <b>Ctrl+V</b>로 붙여 넣은 뒤 <b>Commit changes</b>를 누르세요. 1~2분 뒤 점주 화면에 반영됩니다.'}catch{alert('복사하지 못했습니다. 파일로 받기를 이용해 주세요.')}return}
+  if(b.id==='gh'){const u=location.hostname.match(/^(.+)\.github\.io$/),r=location.pathname.split('/')[1];return u&&r?window.open(`https://github.com/${u[1]}/${r}/edit/main/docs/items.json`,'_blank','noopener'):alert('깃허브 주소로 열었을 때 쓸 수 있습니다.')}
+});
+fetch('items.json?t='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(c=>{C=c;ORG=JSON.stringify(c);
+  try{const d=JSON.parse(localStorage.getItem(DK));if(d&&JSON.stringify(d)!==ORG&&confirm('저장하지 않은 수정 내용이 있습니다. 이어서 할까요?'))C=d}catch{}
+  draw()}).catch(()=>{$('v').innerHTML='<section>항목 파일을 불러오지 못했습니다. 새로 고침해 주세요.</section>'});
+}
+</script>
+</body></html>
