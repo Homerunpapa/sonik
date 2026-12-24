@@ -7,19 +7,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="icon-192.png">
 <style>
-:root{color-scheme:light;--ink:#1d2b25;--sub:#55655d;--line:#d9e2dd;--bg:#eef4f0;--deep:#0b5c40}
+:root{color-scheme:light;--ink:#2a1a12;--sub:#6b574a;--line:#e8e0d9;--bg:#f4f1ee;--deep:#3a2015}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.5 "Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;padding-bottom:40px}
 main{max-width:1080px;margin:0 auto;padding:20px 16px}
 h1{font-size:26px;margin:0}h2{font-size:19px;margin:0}p{margin:6px 0}
 .sub{color:var(--sub)}
 input,select,button{font:inherit;color:inherit}
-input,select{height:40px;border:1px solid #9fb1a8;border-radius:8px;padding:0 10px;background:#fff;width:100%}
+input,select{height:40px;border:1px solid #b8a698;border-radius:8px;padding:0 10px;background:#fff;width:100%}
 input[type=checkbox]{width:20px;height:20px}
-button{cursor:pointer;height:40px;padding:0 14px;border-radius:8px;border:1px solid #9fb1a8;background:#fff}
+button{cursor:pointer;height:40px;padding:0 14px;border-radius:8px;border:1px solid #b8a698;background:#fff}
 button.main{background:var(--deep);border-color:var(--deep);color:#fff;font-weight:700}
 button:disabled{opacity:.35;cursor:default}
-:focus-visible{outline:3px solid #1a55c4;outline-offset:1px}
+:focus-visible{outline:3px solid #1c7aad;outline-offset:1px}
 section{background:#fff;border-radius:14px;padding:16px;margin-top:16px}
 .top{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .gt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.gt input{width:240px;font-weight:700}
@@ -29,7 +29,7 @@ th{text-align:left;font-size:14px;color:var(--sub);font-weight:500;padding:4px}
 td{padding:4px;vertical-align:middle}
 .mv{white-space:nowrap}.mv button{width:36px;padding:0}
 #er{background:#fbe4e1;border-radius:10px;padding:12px 16px;margin-top:8px}#er p{margin:2px 0}
-#ok{background:#d8efe3;border-radius:10px;padding:12px 16px;margin-top:8px}
+#ok{background:#f3e9df;border-radius:10px;padding:12px 16px;margin-top:8px}
 [hidden]{display:none!important}
 .k{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:center;margin-top:8px}
 </style>
@@ -59,7 +59,7 @@ function state(){
   try{ch?localStorage.setItem(DK,JSON.stringify(C)):localStorage.removeItem(DK)}catch{}
 }
 function draw(){
-  $('v').innerHTML=`<section><h2>기본 정보</h2><div class="k"><label>앱 제목</label>${inp('title',C.title,'앱 제목')}<label>점주 안내 문구</label>${inp('notice',C.notice,'점주 안내 문구','placeholder="비워 두면 보이지 않습니다. 예) 1월부터 로열티 항목이 바뀌었습니다"')}</div></section>
+  $('v').innerHTML=`<section><h2>기본 정보</h2><div class="k"><label>앱 제목</label>${inp('title',C.title,'앱 제목')}<label>브랜드 이름</label>${inp('brand',C.brand,'브랜드 이름')}<label>로고 주소</label>${inp('logo',C.logo,'로고 주소','placeholder="https:// 로 시작하는 그림 주소. 비우면 브랜드 이름이 글자로 보입니다"')}<label>배너 문구</label>${inp('tagline',C.tagline,'배너 문구')}<label>점주 안내 문구</label>${inp('notice',C.notice,'점주 안내 문구','placeholder="비워 두면 보이지 않습니다. 예) 1월부터 로열티 항목이 바뀌었습니다"')}</div></section>
 <section><h2>매출</h2><div class="scroll"><table><thead><tr><th style="width:22%">이름</th><th>설명</th><th style="width:170px"></th></tr></thead><tbody>${C.sales.map((s,k)=>`<tr><td>${inp(`sales.${k}.name`,s.name,'이름')}</td><td>${inp(`sales.${k}.help`,s.help,'설명')}</td>${mv(`sales.${k}`,k,C.sales.length)}</tr>`).join('')}</tbody></table></div><button data-add="sales">매출 항목 추가</button></section>
 ${C.groups.map((g,a)=>`<section><div class="gt">${inp(`groups.${a}.name`,g.name,'구분 이름')}<span class="sub">${g.personal?'순이익에는 넣지 않고 따로 보여 줍니다':'매장 비용'}</span></div>
 <div class="scroll"><table><thead><tr><th style="width:18%">이름</th><th>설명</th><th style="width:130px">입력 방식</th><th style="width:130px">기준 매출</th><th style="width:90px">기본 %</th><th style="width:90px">몇 개월치</th><th style="width:70px">고정비</th><th style="width:170px"></th></tr></thead><tbody>${g.items.map((i,b)=>{const p=`groups.${a}.items.${b}`,c=i.how==='pct';return`<tr><td>${inp(p+'.name',i.name,'이름')}</td><td>${inp(p+'.help',i.help,'설명')}</td><td><select data-p="${p}.how" aria-label="입력 방식">${opt('won','건별 금액',i.daily?'day':i.how)}${opt('day','날짜별 금액',i.daily?'day':i.how)}${opt('pct','매출의 %',i.how)}</select></td><td>${c?`<select data-p="${p}.base" aria-label="기준 매출">${opt('all','전체 매출',i.base)}${C.sales.map(s=>opt(s.id,s.name,i.base)).join('')}${i.base==='all'||C.sales.some(s=>s.id===i.base)?'':opt(i.base,'골라 주세요',i.base)}</select>`:'<span class="sub">해당 없음</span>'}</td><td>${c?inp(p+'.rate',i.rate??'','기본 %','inputmode="decimal" placeholder="비움"'):'<span class="sub">해당 없음</span>'}</td><td>${c?'<span class="sub">해당 없음</span>':inp(p+'.months',i.months??1,'몇 개월치','inputmode="numeric"')}</td><td><input type="checkbox" data-p="${p}.fixed" ${i.fixed?'checked':''} aria-label="고정비"></td>${mv(p,b,g.items.length)}</tr>`}).join('')}</tbody></table></div><button data-add="${a}">항목 추가</button></section>`).join('')}
